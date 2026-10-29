@@ -108,12 +108,16 @@ class AuthOwnershipIntegrationTest {
         mvc.perform(get("/api/finance/summary").header("Authorization","Bearer "+a)).andExpect(status().isOk()).andExpect(jsonPath("$.income").value(40000.00)).andExpect(jsonPath("$.expenses").value(15000.00)).andExpect(jsonPath("$.netSavings").value(25000.00));
         mvc.perform(get("/api/finance/transactions").header("Authorization","Bearer "+b)).andExpect(status().isOk()).andExpect(jsonPath("$",org.hamcrest.Matchers.hasSize(0)));
 
+        String oldWeightRecord="""
+                {"date":"%s","weight":68.25}
+                """.formatted(java.time.LocalDate.now().minusDays(14));
+        mvc.perform(post("/api/health/records").header("Authorization","Bearer "+a).contentType(MediaType.APPLICATION_JSON).content(oldWeightRecord)).andExpect(status().isCreated());
         String record="""
-                {"date":"2026-10-01","weight":68.25,"waterMl":1500,"sleepMinutes":420,"steps":8000,"exerciseMinutes":30,"notes":"Walked today"}
-                """;
+                {"date":"%s","waterMl":1500,"sleepMinutes":420,"steps":8000,"exerciseMinutes":30,"notes":"Walked today"}
+                """.formatted(java.time.LocalDate.now());
         String health=mvc.perform(post("/api/health/records").header("Authorization","Bearer "+a).contentType(MediaType.APPLICATION_JSON).content(record)).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();long healthId=mapper.readTree(health).get("id").asLong();
         mvc.perform(get("/api/health/records/"+healthId).header("Authorization","Bearer "+b)).andExpect(status().isNotFound());
-        mvc.perform(get("/api/health/summary").header("Authorization","Bearer "+a)).andExpect(status().isOk()).andExpect(jsonPath("$.latestWeight").value(68.25)).andExpect(jsonPath("$.averageWaterMl").value(1500.0));
+        mvc.perform(get("/api/health/summary").header("Authorization","Bearer "+a)).andExpect(status().isOk()).andExpect(jsonPath("$.latestWeight").value(68.25)).andExpect(jsonPath("$.averageWaterMl").value(1500.0)).andExpect(jsonPath("$.averageSleepMinutes").value(420.0)).andExpect(jsonPath("$.averageSteps").value(8000.0)).andExpect(jsonPath("$.exerciseMinutes").value(30));
 
         String session=mvc.perform(post("/api/focus/sessions").header("Authorization","Bearer "+a).contentType(MediaType.APPLICATION_JSON).content("{\"durationSeconds\":1500}")).andExpect(status().isCreated()).andExpect(jsonPath("$.status").value("IN_PROGRESS")).andReturn().getResponse().getContentAsString();long sessionId=mapper.readTree(session).get("id").asLong();
         mvc.perform(patch("/api/focus/sessions/"+sessionId+"/pause").header("Authorization","Bearer "+a)).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PAUSED"));
