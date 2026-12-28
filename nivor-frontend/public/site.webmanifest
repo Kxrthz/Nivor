@@ -1,0 +1,13 @@
+{
+  "name": "NIVOR Personal Planning Workspace",
+  "short_name": "NIVOR",
+  "description": "A personal workspace for tasks, calendar, focus, notes, journal, files, goals, habits, projects, finance, health, and analytics.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f7f3",
+  "theme_color": "#f7f7f3",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

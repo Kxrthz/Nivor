@@ -21,6 +21,6 @@ export function AnimatedNumber({ value, format, className }: { value: number; fo
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [value, reduced])
-  const shown = Number.isFinite(display) ? Math.round(display).toLocaleString() : '—'
+  const shown = Number.isFinite(display) ? Math.round(display).toLocaleString() : '0'
   return <span className={className} aria-live="off">{format ? format(Number.isFinite(display) ? display : value) : shown}</span>
 }

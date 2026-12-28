@@ -1,2 +1,2 @@
 import { Link, Outlet } from 'react-router-dom'
-export function AuthLayout() { return <main className="auth-page"><Link to="/" className="brand"><span className="brand-mark">n</span><span>NIVOR</span></Link><div className="auth-card"><Outlet /></div><p className="muted">A calmer way to move forward.</p></main> }
+export function AuthLayout() { return <main className="auth-page"><Link to="/" className="nivor-brand">NIVOR</Link><div className="auth-card"><Outlet /></div><nav className="auth-footer"><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms</Link><Link to="/">Home</Link></nav></main> }
