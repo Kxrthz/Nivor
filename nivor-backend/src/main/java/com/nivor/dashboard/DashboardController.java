@@ -12,6 +12,7 @@ import com.nivor.task.TaskStatus;
 import com.nivor.task.dto.TaskResponse;
 import com.nivor.user.UserService;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -23,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class DashboardController {
     private final UserService users; private final TaskRepository tasks; private final CalendarEventRepository events; private final GoalRepository goals; private final HabitRepository habits; private final HabitLogRepository habitLogs;
     public DashboardController(UserService users, TaskRepository tasks, CalendarEventRepository events, GoalRepository goals, HabitRepository habits, HabitLogRepository habitLogs) { this.users=users;this.tasks=tasks;this.events=events;this.goals=goals;this.habits=habits;this.habitLogs=habitLogs; }
-    @GetMapping public DashboardResponse summary(@AuthenticationPrincipal UserDetails principal) {
-        Long uid=users.getByEmail(principal.getUsername()).getId(); LocalDate today=LocalDate.now();
+    @GetMapping public DashboardResponse summary(@AuthenticationPrincipal UserDetails principal, @org.springframework.web.bind.annotation.RequestParam(required=false) LocalDate date) {
+        Long uid=users.getByEmail(principal.getUsername()).getId(); LocalDate today=date==null?LocalDate.now(ZoneOffset.UTC):date;
         List<Task> todayTasks=tasks.findAllByUser_IdOrderByDueDateAscDueTimeAsc(uid).stream().filter(t->today.equals(t.getDueDate())).toList();
         long done=todayTasks.stream().filter(t->t.getStatus()==TaskStatus.COMPLETED).count();
         var todayEvents=events.findAllByUser_IdAndStartTimeLessThanEqualAndEndTimeGreaterThanEqualOrderByStartTimeAsc(uid,today.plusDays(1).atStartOfDay(),today.atStartOfDay());

@@ -49,6 +49,34 @@ class AuthOwnershipIntegrationTest {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(login)).andExpect(status().isOk()).andExpect(jsonPath("$.token").isNotEmpty());
     }
 
+    @Test void duplicateRegistrationReturnsClearConflictAndBadJsonReturnsBadRequest() throws Exception {
+        String email="duplicate-"+System.nanoTime()+"@example.test";
+        String body="{\"name\":\"Duplicate\",\"email\":\""+email+"\",\"password\":\"secure-pass-123\"}";
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isCreated());
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isConflict()).andExpect(jsonPath("$.error").value("EMAIL_ALREADY_REGISTERED")).andExpect(jsonPath("$.message").value("An account already exists for this email."));
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("{bad json")).andExpect(status().isBadRequest()).andExpect(jsonPath("$.error").value("INVALID_JSON"));
+    }
+
+    @Test void unknownRouteAndWrongMethodReturnClientStatuses() throws Exception {
+        String token=register("routes-"+System.nanoTime()+"@example.test","Routes");
+        mvc.perform(get("/api/no-such-route").header("Authorization","Bearer "+token)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/auth/register").header("Authorization","Bearer "+token)).andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test void focusSessionTimestampsAreExplicitUtcInstants() throws Exception {
+        String token=register("focus-utc-"+System.nanoTime()+"@example.test","Focus UTC");
+        mvc.perform(post("/api/focus/sessions").header("Authorization","Bearer "+token).contentType(MediaType.APPLICATION_JSON).content("{\"durationSeconds\":1500}"))
+                .andExpect(status().isCreated()).andExpect(jsonPath("$.startedAt",org.hamcrest.Matchers.endsWith("Z")));
+    }
+
+    @Test void dashboardUsesTheRequestedLocalDay() throws Exception {
+        String token=register("dashboard-date-"+System.nanoTime()+"@example.test","Dashboard date");
+        mvc.perform(post("/api/tasks").header("Authorization","Bearer "+token).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Local day task\",\"priority\":\"MEDIUM\",\"dueDate\":\"2026-10-05\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/dashboard").param("date","2026-10-05").header("Authorization","Bearer "+token))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.todayTasks[0].title").value("Local day task"));
+    }
+
     @Test void userCannotReadAnotherUsersTask() throws Exception {
         String suffix=Long.toString(System.nanoTime());String tokenA=register("a-"+suffix+"@example.test","User A");String tokenB=register("b-"+suffix+"@example.test","User B");
         String task="{\"title\":\"Private task\",\"priority\":\"HIGH\"}";
