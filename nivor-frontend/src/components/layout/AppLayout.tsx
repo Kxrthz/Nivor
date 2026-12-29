@@ -9,8 +9,8 @@ import { useLogout } from '../../hooks/useAuth'
 
 const groups = [
   { label: 'PLAN', links: [{ label: 'Home', to: '/home', icon: Home }, { label: 'Calendar', to: '/planner', icon: CalendarDays }, { label: 'Tasks', to: '/tasks', icon: CheckSquare }, { label: 'Focus', to: '/focus', icon: Timer }] },
-  { label: 'PRODUCTIVITY', links: [{ label: 'Workspace', to: '/workspace', icon: FolderKanban }, { label: 'Notes', to: '/notes', icon: FileText }, { label: 'Tasks', to: '/tasks', icon: CheckSquare }, { label: 'Goals', to: '/goals', icon: Target }, { label: 'Habits', to: '/habits', icon: Activity }, { label: 'Journal', to: '/journal', icon: BookOpen }] },
-  { label: 'SYSTEMS', links: [{ label: 'Files', to: '/files', icon: FolderKanban }, { label: 'Finance', to: '/finance', icon: Wallet }, { label: 'Health', to: '/health', icon: HeartPulse }, { label: 'Focus', to: '/focus', icon: Timer }, { label: 'Analytics', to: '/analytics', icon: ChartNoAxesCombined }] },
+  { label: 'PRODUCTIVITY', links: [{ label: 'Workspace', to: '/workspace', icon: FolderKanban }, { label: 'Notes', to: '/notes', icon: FileText }, { label: 'Goals', to: '/goals', icon: Target }, { label: 'Habits', to: '/habits', icon: Activity }, { label: 'Journal', to: '/journal', icon: BookOpen }] },
+  { label: 'SYSTEMS', links: [{ label: 'Files', to: '/files', icon: FolderKanban }, { label: 'Finance', to: '/finance', icon: Wallet }, { label: 'Health', to: '/health', icon: HeartPulse }, { label: 'Analytics', to: '/analytics', icon: ChartNoAxesCombined }] },
 ]
 const titleFor = (path: string) => path === '/' ? 'Home' : path.slice(1).split('/').map(s => s[0]?.toUpperCase() + s.slice(1)).join(' / ')
 export function AppLayout() {
@@ -26,7 +26,7 @@ export function AppLayout() {
   useEffect(() => { setMobileOpen(false) }, [location.pathname])
   useEffect(() => { document.documentElement.dataset.theme = theme }, [theme])
   return <div className="app-shell">
-    <motion.aside className={`sidebar ${sidebarCollapsed ? 'is-collapsed' : ''}`} animate={{ width: sidebarCollapsed ? 76 : 254 }} transition={{ duration: .18, ease: 'easeOut' }}>
+    <motion.aside className={`sidebar ${sidebarCollapsed ? 'is-collapsed' : ''}`} animate={{ width: sidebarCollapsed ? 76 : 254 }} transition={{ duration: .16, ease: 'easeOut' }}>
       <Link to="/home" className="brand"><span className="brand-mark" aria-hidden="true">N</span>{!sidebarCollapsed && <span>NIVOR</span>}</Link>
       <button className="collapse-button" onClick={toggleSidebar} aria-label="Toggle sidebar"><ChevronLeft size={15} /></button>
       <nav className="side-nav">{groups.map(group => <div className="nav-group" key={group.label}>{!sidebarCollapsed && <p className="nav-caption">{group.label}</p>}{group.links.map(({ label, to, icon: Icon }) => <NavLink key={to} to={to} title={sidebarCollapsed ? label : undefined} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}><Icon size={17} strokeWidth={1.8} />{!sidebarCollapsed && <span>{label}</span>}</NavLink>)}</div>)}</nav>

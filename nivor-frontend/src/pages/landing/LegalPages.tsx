@@ -10,9 +10,9 @@ export function PrivacyPage() {
   return <LegalFrame title="Privacy Policy">
     <p>This draft describes the current NIVOR code and deployment configuration. NIVOR stores personal information you enter so your account and workspace can work.</p>
     <h2>Information NIVOR stores</h2><p>Account name, email address, and a password hash are stored by the backend. Your password is not stored as plain text. The app can also store profile details, tasks, calendar events, focus sessions, notes, journal entries, goals, habits, projects, uploaded file records, finance entries, and health records that you choose to add.</p>
-    <h2>Browser storage</h2><p>Your sign-in token and basic account details are stored in browser session storage. They are cleared when the session is cleared or you sign out. NIVOR uses browser storage for this session state; no analytics or advertising tracker was found in the frontend code.</p>
-    <h2>Where information is processed</h2><p>The website is hosted by Vercel. The API and PostgreSQL database are configured on Render. Uploaded file contents are configured to use a local folder at <code>/tmp/nivor-uploads</code> on the Render service. That temporary storage can be cleared when the service restarts or is redeployed. The current Render free PostgreSQL plan expires 30 days after database creation. Keep your own copies of important information.</p>
-    <h2>AI processing</h2><p>The AI assistant is currently switched off in the deployment configuration. If an operator later enables the OpenAI provider, NIVOR can send the prompt and any workspace context you enabled for that request, including file text for file analysis, to the configured OpenAI API. Do not enter information you do not want processed by that provider.</p>
+    <h2>Browser storage</h2><p>Your sign-in token and basic account details are stored in browser session storage. They are cleared when the session is cleared or you sign out. Appearance preferences are stored in browser local storage. No analytics or advertising tracker was found in the frontend code.</p>
+    <h2>Where information is processed</h2><p>The website is hosted by Vercel. The API and PostgreSQL database are configured on Render. Uploaded file contents are configured to use a local folder at <code>/tmp/nivor-uploads</code> on the Render service. That temporary storage can be cleared when the service restarts or is redeployed. The current Render free PostgreSQL plan expires 30 days after database creation. Keep your own copies of important information. AI features are disabled in the current deployment, so workspace data is not sent to an AI provider.</p>
+
     <h2>Sharing and security</h2><p>NIVOR does not include advertising or analytics code in the reviewed frontend. Data is sent to the NIVOR API to provide the features you use. The current app does not provide an account deletion control, so you cannot delete an account in the app. This draft needs review before launch.</p>
     <h2>Review</h2><p>This policy is a draft for operator review. It describes the current code and deployment configuration and should be checked again if those change.</p>
   </LegalFrame>
@@ -28,4 +28,3 @@ export function TermsPage() {
     <h2>Changes and governing law</h2><p>The operator may update the service or these terms. These terms are governed by the laws of India. This page remains a draft until reviewed by the operator.</p>
   </LegalFrame>
 }
-
