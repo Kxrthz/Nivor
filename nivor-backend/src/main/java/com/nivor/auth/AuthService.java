@@ -4,6 +4,7 @@ import com.nivor.auth.dto.AuthResponse;
 import com.nivor.auth.dto.LoginRequest;
 import com.nivor.auth.dto.RegisterRequest;
 import com.nivor.common.exception.ResourceNotFoundException;
+import com.nivor.common.exception.EmailAlreadyRegisteredException;
 import com.nivor.security.JwtService;
 import com.nivor.user.User;
 import com.nivor.user.UserRepository;
@@ -21,8 +22,10 @@ public class AuthService {
     public AuthService(UserRepository users, PasswordEncoder passwords, JwtService jwt, AuthenticationManager authenticationManager) { this.users = users; this.passwords = passwords; this.jwt = jwt; this.authenticationManager = authenticationManager; }
     @Transactional public AuthResponse register(RegisterRequest request) {
         String email = normalize(request.email());
-        if (users.existsByEmail(email)) throw new org.springframework.dao.DataIntegrityViolationException("Email already registered");
-        User user = users.save(new User(request.name().trim(), email, passwords.encode(request.password())));
+        if (users.existsByEmail(email)) throw new EmailAlreadyRegisteredException();
+        User user;
+        try { user = users.save(new User(request.name().trim(), email, passwords.encode(request.password()))); }
+        catch (org.springframework.dao.DataIntegrityViolationException ex) { throw new EmailAlreadyRegisteredException(); }
         return new AuthResponse(jwt.createToken(user), UserResponse.from(user));
     }
     public AuthResponse login(LoginRequest request) {

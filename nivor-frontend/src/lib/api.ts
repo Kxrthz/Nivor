@@ -9,7 +9,7 @@ export const api = axios.create({ baseURL: apiBaseUrl, timeout: 90_000, headers:
 api.interceptors.request.use(config => { const token = useAuthStore.getState().token; if (token) config.headers.Authorization = `Bearer ${token}`; return config })
 api.interceptors.response.use(response => response, error => {
   if (error?.response?.status === 401 && !String(error.config?.url ?? '').match(/\/auth\/(login|register)$/)) {
-    useAuthStore.getState().clearAuth(); queryClient.clear();
+    useAuthStore.getState().clearAuth(true); queryClient.clear();
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('nivor:session-expired'))
   }
   return Promise.reject(error)
